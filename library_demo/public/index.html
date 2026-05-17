@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Library Management GUI — Full Screen</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container" role="application" aria-label="Library GUI">
+  <aside>
+    <h1>Library GUI</h1>
+    <div class="small" style="margin-top:8px">Local demo</div>
+    <nav aria-label="Navigation">
+      <button class="navbtn active" data-tab="dashboard">Dashboard</button>
+      <button class="navbtn" data-tab="books">Books</button>
+      <button class="navbtn" data-tab="members">Members</button>
+      <button class="navbtn" data-tab="circulation">Borrow/Return</button>
+      <button class="navbtn" data-tab="reports">Reports</button>
+      <button class="navbtn" data-tab="settings">Settings</button>
+    </nav>
+    <div style="margin-top:16px;font-size:13px;opacity:0.9">
+      <div>Total Titles: <strong id="metricsTitles">0</strong></div>
+      <div>Total Copies: <strong id="metricsCopies">0</strong></div>
+      <div>Total Members: <strong id="metricsMembers">0</strong></div>
+    </div>
+    <div style="position:absolute;bottom:12px;left:20px;font-size:12px;color:rgba(255,255,255,0.9)">Demo server</div>
+  </aside>
+  <main>
+    <header>
+      <div class="search">
+        <input id="search" type="text" placeholder="Search by title, author, genre">
+        <button id="clearSearch" class="btn">Clear</button>
+      </div>
+      <div class="small">Logged in as <strong>Librarian</strong></div>
+    </header>
+    <section id="content" style="margin-top:14px">
+      <!-- Dashboard -->
+      <div class="card" data-panel="dashboard">
+        <h2>Dashboard</h2>
+        <div class="grid">
+          <div class="card"><div class="small">Total Copies</div><div style="font-size:20px" id="totalCopies">0</div></div>
+          <div class="card"><div class="small">Available</div><div style="font-size:20px" id="availableCopies">0</div></div>
+          <div class="card"><div class="small">Members</div><div style="font-size:20px" id="totalMembers">0</div></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Recent Transactions</h3>
+          <ul id="recentTransactions" class="list small"></ul>
+        </div>
+      </div>
+
+      <!-- Books -->
+      <div class="card" data-panel="books" style="display:none">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:260px">
+            <h3>Add / Edit Book</h3>
+            <form id="addBookForm" class="small" onsubmit="return false;">
+              <input type="hidden" id="bId">
+              <div style="margin-bottom:8px"><input id="bTitle" type="text" placeholder="Title" required style="width:100%"></div>
+              <div style="margin-bottom:8px"><input id="bAuthor" type="text" placeholder="Author" required style="width:100%"></div>
+              <div style="margin-bottom:8px"><input id="bGenre" type="text" placeholder="Genre" style="width:100%"></div>
+              <div style="margin-bottom:8px"><input id="bCopies" type="number" min="1" value="1" required style="width:100%"></div>
+              <div style="text-align:left">
+                <button id="addBookBtn" class="btn primary">Save</button>
+                <button id="deleteBookBtn" class="btn" type="button" style="margin-left:8px;display:none">Delete</button>
+              </div>
+            </form>
+          </div>
+          <div style="flex:2;min-width:320px">
+            <h3>Book Inventory</h3>
+            <div style="overflow:auto">
+              <table id="booksTable" class="small" aria-live="polite">
+                <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Genre</th><th>Copies</th><th>Available</th><th>Actions</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Members -->
+      <div class="card" data-panel="members" style="display:none">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:260px">
+            <h3>Add / Edit Member</h3>
+            <form id="addMemberForm" class="small" onsubmit="return false;">
+              <input type="hidden" id="mId">
+              <div style="margin-bottom:8px"><input id="mName" type="text" placeholder="Full Name" required style="width:100%"></div>
+              <div style="margin-bottom:8px"><input id="mEmail" type="email" placeholder="Email" style="width:100%"></div>
+              <div style="margin-bottom:8px">
+                <select id="mRole" style="width:100%"><option>Student</option><option>Teacher</option><option>Staff</option></select>
+              </div>
+              <div style="text-align:left">
+                <button id="addMemberBtn" class="btn primary">Save</button>
+                <button id="deleteMemberBtn" class="btn" type="button" style="margin-left:8px;display:none">Delete</button>
+              </div>
+            </form>
+          </div>
+          <div style="flex:2;min-width:320px">
+            <h3>Members List</h3>
+            <div id="membersList" class="list small"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Borrow/Return -->
+      <div class="card" data-panel="circulation" style="display:none">
+        <h3>Borrow / Return</h3>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:260px">
+            <form id="borrowForm" onsubmit="return false;" class="small">
+              <div style="margin-bottom:8px">
+                <select id="borrowMember" style="width:100%"><option value=''>Select Member</option></select>
+              </div>
+              <div style="margin-bottom:8px">
+                <select id="borrowBook" style="width:100%"><option value=''>Select Book</option></select>
+              </div>
+              <div style="margin-bottom:8px"><input id="borrowDays" type="number" min="1" value="14" style="width:100%"></div>
+              <div style="text-align:left">
+                <button id="borrowBtn" class="btn primary">Borrow</button>
+                <button id="renewBtn" class="btn" type="button" style="margin-left:8px">Renew</button>
+              </div>
+            </form>
+          </div>
+          <div style="flex:2;min-width:320px">
+            <h4>Active Borrows</h4>
+            <div id="activeBorrows" class="list small"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reports -->
+      <div class="card" data-panel="reports" style="display:none">
+        <h3>Reports</h3>
+        <div class="small">
+          <div>Total Titles: <span id="repTitles">0</span></div>
+          <div>Total Copies: <span id="repCopies">0</span></div>
+          <div>Available Copies: <span id="repAvailable">0</span></div>
+          <div style="margin-top:10px"><button id="exportCSV" class="btn">Export CSV</button></div>
+          <div style="margin-top:10px"><button id="overdueReport" class="btn">Show Overdue</button></div>
+          <div id="overdueList" class="small" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="card" data-panel="settings" style="display:none">
+        <h3>Settings</h3>
+        <div class="small">
+          <div style="margin-bottom:8px"><label>Max Books per Member</label><input id="maxPerMember" type="number" value="5" style="width:80px;margin-left:8px"></div>
+          <div style="margin-bottom:8px"><label>Max Borrow Days</label><input id="maxDays" type="number" value="30" style="width:80px;margin-left:8px"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<script>
+// Frontend connecting to API endpoints
+const $ = s=>document.querySelector(s);
+const $$ = s=>Array.from(document.querySelectorAll(s));
+
+function escapeHtml(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');}
+
+async function api(path, opts){
+  const res = await fetch('/api'+path, opts);
+  if(!res.ok){ const t = await res.json().catch(()=>null); throw t || {error:'api error'}; }
+  return res.json();
+}
+
+async function fetchAll(){
+  const books = await api('/books');
+  const members = await api('/members');
+  const transactions = await api('/transactions');
+  return {books,members,transactions};
+}
+
+function renderMetrics(data){
+  const totalTitles = data.books.length;
+  const totalCopies = data.books.reduce((s,b)=>s+b.copies,0);
+  const available = data.books.reduce((s,b)=>s+b.available,0);
+  $('#metricsTitles').textContent = totalTitles;
+  $('#metricsCopies').textContent = totalCopies;
+  $('#metricsMembers').textContent = data.members.length;
+  $('#totalCopies').textContent = totalCopies;
+  $('#availableCopies').textContent = available;
+  $('#totalMembers').textContent = data.members.length;
+  $('#repTitles').textContent = totalTitles;
+  $('#repCopies').textContent = totalCopies;
+  $('#repAvailable').textContent = available;
+  const ul = $('#recentTransactions'); ul.innerHTML='';
+  data.transactions.slice(0,8).forEach(t=>{
+    const li=document.createElement('li');
+    li.textContent = `${t.borrow_date} — ${t.returned? 'Return':'Borrow'} — ${t.book} — Member: ${t.member}` + (t.due_date?` — due ${t.due_date}`:'');
+    ul.appendChild(li);
+  });
+}
+
+function renderBooksTable(books){
+  const tbody = $('#booksTable tbody'); tbody.innerHTML='';
+  books.forEach(b=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML = `<td>${b.id}</td><td>${escapeHtml(b.title)}</td><td>${escapeHtml(b.author)}</td><td>${escapeHtml(b.genre||'')}</td><td>${b.copies}</td><td>${b.available}</td>
+    <td><button class="btn editBook" data-id="${b.id}">Edit</button></td>`;
+    tbody.appendChild(tr);
+  });
+  $$('.editBook').forEach(btn=>btn.addEventListener('click',async e=>{
+    const id = Number(btn.dataset.id);
+    const b = (await api('/books')).find(x=>x.id===id);
+    $('#bId').value = b.id; $('#bTitle').value=b.title; $('#bAuthor').value=b.author; $('#bGenre').value=b.genre; $('#bCopies').value=b.copies;
+    $('#deleteBookBtn').style.display='inline-block';
+  }));
+}
+
+function renderMembersList(members){
+  const list = $('#membersList'); list.innerHTML='';
+  members.forEach(m=>{
+    const div=document.createElement('div'); div.style.padding='8px'; div.style.borderBottom='1px solid #f0f0f0';
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${escapeHtml(m.name)}</strong><div class="small">${escapeHtml(m.email)} • ${escapeHtml(m.role)}</div></div><div><button class="btn editMember" data-id="${m.id}">Edit</button></div></div>`;
+    list.appendChild(div);
+  });
+  $$('.editMember').forEach(btn=>btn.addEventListener('click',async ()=>{
+    const id = Number(btn.dataset.id);
+    const m = (await api('/members')).find(x=>x.id===id);
+    $('#mId').value = m.id; $('#mName').value=m.name; $('#mEmail').value=m.email; $('#mRole').value=m.role;
+    $('#deleteMemberBtn').style.display='inline-block';
+  }));
+}
+
+async function renderBorrowControls(books,members){
+  const bm = $('#borrowMember'); const bb = $('#borrowBook');
+  bm.innerHTML = '<option value="">Select Member</option>';
+  bb.innerHTML = '<option value="">Select Book</option>';
+  members.forEach(m=> bm.innerHTML+=`<option value='${m.id}'>${escapeHtml(m.name)} (${escapeHtml(m.role)})</option>`);
+  books.forEach(b=> bb.innerHTML+=`<option value='${b.id}'>${escapeHtml(b.title)} — Available ${b.available}</option>`);
+  // Active borrows
+  const activeDiv = $('#activeBorrows'); activeDiv.innerHTML='';
+  const transactions = await api('/transactions');
+  const active = transactions.filter(t=>t.returned===0);
+  if(active.length===0){ activeDiv.innerHTML='<div class="small">No active borrows</div>'; return; }
+  active.forEach(a=>{
+    const d=document.createElement('div'); d.style.padding='8px'; d.style.borderBottom='1px solid #f0f0f0';
+    d.innerHTML = `<div style="display:flex;justify-content:space-between"><div><strong>${escapeHtml(a.member)}</strong><div class="small">${escapeHtml(a.book)} — due ${a.due_date}</div></div><div><button class="btn returnBtn" data-mid="${a.member_id}" data-bid="${a.book_id}">Return</button></div></div>`;
+    activeDiv.appendChild(d);
+  });
+  $$('.returnBtn').forEach(btn=>btn.addEventListener('click',async ()=>{
+    try{ await api('/return',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({memberId:Number(btn.dataset.mid),bookId:Number(btn.dataset.bid)})}); refreshAll(); }catch(err){alert(err.error||'Error');}
+  }));
+}
+
+async function refreshAll(filter=''){
+  try{
+    const books = await api('/books'+(filter?('?q='+encodeURIComponent(filter)):'')); 
+    const members = await api('/members');
+    const transactions = await api('/transactions');
+    renderMetrics({books,members,transactions});
+    renderBooksTable(books);
+    renderMembersList(members);
+    renderBorrowControls(books,members);
+  }catch(err){ console.error(err); }
+}
+
+// Navigation
+$$('.navbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    $$('.navbtn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab=btn.dataset.tab;
+    $$('[data-panel]').forEach(p=>p.style.display=p.dataset.panel===tab?'block':'none');
+  });
+});
+
+// Events: Books
+$('#addBookBtn').addEventListener('click',async ()=>{
+  const id = $('#bId').value;
+  const payload = {title:$('#bTitle').value.trim(),author:$('#bAuthor').value.trim(),genre:$('#bGenre').value.trim(),copies:Number($('#bCopies').value)||1};
+  try{
+    if(id){
+      await api('/books/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    }else{
+      await api('/books',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    }
+    $('#addBookForm').reset(); $('#bId').value=''; $('#deleteBookBtn').style.display='none';
+    refreshAll();
+  }catch(err){ alert(err.error||'Error');}
+});
+$('#deleteBookBtn').addEventListener('click',async ()=>{
+  const id = Number($('#bId').value);
+  if(!id) return;
+  if(!confirm('Delete this book?')) return;
+  try{ await api('/books/'+id,{method:'DELETE'}); $('#addBookForm').reset(); $('#bId').value=''; $('#deleteBookBtn').style.display='none'; refreshAll(); }catch(err){ alert(err.error||'Error');}
+});
+
+// Members
+$('#addMemberBtn').addEventListener('click',async ()=>{
+  const id = $('#mId').value;
+  const payload = {name:$('#mName').value.trim(),email:$('#mEmail').value.trim(),role:$('#mRole').value};
+  try{
+    if(id){
+      await api('/members/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    }else{
+      await api('/members',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    }
+    $('#addMemberForm').reset(); $('#mId').value=''; $('#deleteMemberBtn').style.display='none';
+    refreshAll();
+  }catch(err){ alert(err.error||'Error');}
+});
+$('#deleteMemberBtn').addEventListener('click',async ()=>{
+  const id = Number($('#mId').value);
+  if(!id) return;
+  if(!confirm('Delete this member?')) return;
+  try{ await api('/members/'+id,{method:'DELETE'}); $('#addMemberForm').reset(); $('#mId').value=''; $('#deleteMemberBtn').style.display='none'; refreshAll(); }catch(err){ alert(err.error||'Error');}
+});
+
+// Borrow / Return / Renew
+$('#borrowBtn').addEventListener('click',async ()=>{
+  try{
+    const payload = {memberId:Number($('#borrowMember').value),bookId:Number($('#borrowBook').value),days:Number($('#borrowDays').value)||14};
+    const r = await api('/borrow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    alert('Borrowed — due '+(r.due||''));
+    refreshAll();
+  }catch(err){ alert(err.error||'Error'); }
+});
+$('#renewBtn').addEventListener('click',async ()=>{
+  try{
+    const payload = {memberId:Number($('#borrowMember').value),bookId:Number($('#borrowBook').value),days:7};
+    const r = await api('/renew',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    alert('Renewed — new due '+(r.due||''));
+    refreshAll();
+  }catch(err){ alert(err.error||'Error'); }
+});
+
+// Search & other UI
+$('#search').addEventListener('input',()=>refreshAll($('#search').value));
+$('#clearSearch').addEventListener('click',()=>{ $('#search').value=''; refreshAll(); });
+
+$('#exportCSV').addEventListener('click',async ()=>{
+  const books = await api('/books');
+  let csv = 'ID,Title,Author,Genre,Copies,Available\n';
+  books.forEach(b=> csv+=`${b.id},"${b.title}","${b.author}","${b.genre||''}",${b.copies},${b.available}\n`);
+  const blob = new Blob([csv],{type:'text/csv'}); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='books.csv'; a.click(); URL.revokeObjectURL(url);
+});
+
+$('#overdueReport').addEventListener('click',async ()=>{
+  try{
+    const rows = await api('/reports/overdue');
+    const div = $('#overdueList'); div.innerHTML='';
+    if(rows.length===0) div.textContent='No overdue items';
+    rows.forEach(r=> div.innerHTML+=`<div>Member: ${escapeHtml(r.member)} — Book ID ${r.book_id} — due ${r.due_date}</div>`);
+  }catch(err){ alert(err.error||'Error'); }
+});
+
+async function init(){
+  refreshAll();
+}
+
+init();
+</script>
+</body>
+</html>
